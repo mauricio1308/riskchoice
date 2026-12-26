@@ -25,11 +25,12 @@ section { background: var(--surface); border-radius: 12px; padding: 20px; margin
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 16px; }
 @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
-select, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+select, button, input[type=number] { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--s0); outline-offset: 2px; }
 .slider { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-bottom: 14px; }
 .slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--ink-2); margin: 4px 0 0; }
+.field { display: inline-flex; gap: 8px; align-items: center; }
 .num { font-variant-numeric: tabular-nums; }
 .bar { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-bottom: 14px; }
 .track { grid-column: 1 / -1; height: 14px; margin-top: 4px; border-left: 1px solid var(--axis); }

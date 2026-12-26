@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- `riskchoice.simulation`: Monte Carlo with eleven distributions, rank correlations, percentiles, contribution to variance, chi-square goodness of fit (`riskchoice[fit]`) and an interactive report.
+
 ## 0.2.0 (unreleased)
 
 - `riskchoice.tree`: decision trees with optimal policy, risk profile, exponential utility, value of perfect information, Bayesian revision, tornado and sweeps, and an interactive report.

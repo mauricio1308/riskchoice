@@ -10,7 +10,7 @@ const rampAt = (k, n) => RAMP[n < 2 ? 0 : Math.round(k * (RAMP.length - 1) / (n 
 
 // Names come from user data: always text nodes, never markup.
 function h(tag, props = {}, ...kids) {
-  const svg = ["svg", "line", "path", "circle", "rect", "text", "g"].includes(tag);
+  const svg = ["svg", "line", "path", "circle", "rect", "text", "g", "clipPath"].includes(tag);
   const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(props)) k.startsWith("on") ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
   el.append(...kids.flat().filter(x => x != null));
@@ -61,6 +61,9 @@ function ticks(lo, hi, n = 5) {
   return out;
 }
 
+// Format axis marks with only the decimals their spacing needs.
+const tickFmt = ts => { const d = ts.length > 1 ? Math.max(0, -Math.floor(Math.log10(ts[1] - ts[0]) + 1e-9)) : 0; return v => num(v, d); };
+
 // Lines (or steps) over a shared x, with a crosshair, arrow keys and a table.
 function lineChart(host, o) {
   const W = Math.max(280, host.clientWidth || 1000), H = 340, Tp = 24, B = 44, R = 16;
@@ -72,7 +75,8 @@ function lineChart(host, o) {
   const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0 || 1) * (H - Tp - B);
   const svg = h("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": o.label });
   yt.forEach(v => svg.append(h("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: Math.abs(v) < step * 1e-6 ? "var(--axis)" : "var(--grid)" }), h("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end" }, fmtY(v))));
-  ticks(x0, x1, W < 500 ? 3 : 5).forEach(v => svg.append(h("text", { x: X(v), y: H - B + 18, "text-anchor": X(v) > W - R - 20 ? "end" : "middle" }, o.xFmt(v))));
+  const xt = ticks(x0, x1, W < 500 ? 3 : 5), fmtX = o.plain ? tickFmt(xt) : o.xFmt;
+  xt.forEach(v => svg.append(h("text", { x: X(v), y: H - B + 18, "text-anchor": X(v) > W - R - 20 ? "end" : "middle" }, fmtX(v))));
   svg.append(h("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, o.xLabel));
   if (o.now != null) {
     const nx = X(o.now), right = nx > W * 0.75;

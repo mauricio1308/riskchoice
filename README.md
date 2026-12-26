@@ -5,9 +5,10 @@ Decision analysis under risk and uncertainty in Python. Every method comes with 
 | Module | For |
 |---|---|
 | `riskchoice.tree` | Decisions in stages, with uncertain events |
+| `riskchoice.simulation` | Uncertain inputs, by Monte Carlo |
 | `riskchoice.ahp` | Several criteria, several people |
 
-Monte Carlo simulation, Bayesian networks and utility theory are planned.
+Bayesian networks, cash flows and utility theory are planned.
 
 ## Install
 
@@ -35,6 +36,31 @@ tree.report("tree.html", lang="en")
 - `tornado(build, ranges)` and `sweep(build, base, name, values)` rebuild the tree with other inputs.
 
 In the report you can fold branches, move probabilities and see the policy change, and read how each node is calculated. Full example: `python examples/tree_product_launch.py`.
+
+## `riskchoice.simulation`
+
+```python
+from riskchoice.simulation import Normal, Triangular, simulate
+
+def costs(**x):                                   # one array per input, one value per trial
+    return {"Buy": x["Price"], "Rent": 12 * x["Monthly rent"]}
+
+sim = simulate(costs, {"Price": Triangular(80, 100, 150), "Monthly rent": Normal(9, 1.5)}, trials=10_000)
+
+sim.summary("Buy")
+sim.percentile(90, "Buy")
+sim.probability_above(120, "Buy")
+sim.contribution("Buy")                           # which input drives it
+sim.probability_best(maximize=False)
+sim.report("simulation.html", maximize=False, threshold=120)
+```
+
+- Distributions: `Normal`, `Lognormal`, `Uniform`, `Triangular`, `PERT`, `Exponential`, `Gamma`, `Discrete`, `Binomial`, `Poisson`, `Geometric`.
+- `correlations={("a", "b"): 0.4}` sets rank correlations. For a series such as a price over the years, use `serial(names, 0.4)`.
+- `outcome_interval` is where one result will probably fall; `mean_interval` is how precise the simulated mean is.
+- `sim.fit("Buy")` tests which distribution an output resembles. It needs `pip install "riskchoice[fit]"`.
+
+In the report you can set a range and read its probability. Full example: `python examples/simulation_solar_or_grid.py`.
 
 ## `riskchoice.ahp`
 

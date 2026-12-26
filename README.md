@@ -7,9 +7,10 @@ Decision analysis under risk and uncertainty in Python. Every method comes with 
 | `riskchoice.tree` | Decisions in stages, with uncertain events |
 | `riskchoice.simulation` | Uncertain inputs, by Monte Carlo |
 | `riskchoice.bayes` | Causes and evidence, by Bayesian networks |
+| `riskchoice.finance` | Investment projects and their indicators |
 | `riskchoice.ahp` | Several criteria, several people |
 
-Cash flows and utility theory are planned.
+Utility theory is planned.
 
 ## Install
 
@@ -83,6 +84,26 @@ net.report("network.html", target="Rain", state="Yes")
 `Network.from_hugin("model.oobn")` reads Hugin files with discrete chance nodes. Probabilities are exact, not sampled; networks where many variables depend on each other can take too much memory.
 
 In the report you can click a state to mark it as known and see the whole network update. Full example: `python examples/bayes_machine_failure.py`.
+
+## `riskchoice.finance`
+
+```python
+from riskchoice.finance import Project
+
+shop = Project(investment=260, revenue=[198, 208, 218, 229, 241], costs={"Staff": 45, "Other": [90, 94, 98, 102, 106]},
+               depreciation=44, tax_rate=0.3, working_capital=[6, 1, 1, 1, -9], salvage=40)
+
+shop.indicators(0.14)          # NPV, IRR, modified IRR, annual equivalent, benefit/cost, payback
+shop.table()                   # EBITDA, EBIT, taxes, free cash flow...
+shop.report("project.html", rate=0.14)
+```
+
+- `npv`, `irr`, `mirr`, `annual_equivalent`, `benefit_cost` and `payback` also work alone, on any list of flows from period 0.
+- `irr` is `nan` when there is none or more than one; `mirr` always has one value.
+- Any amount can be uncertain: build the `Project` inside the model of `simulate` to get the chance of losing value.
+- A year with a loss pays no tax, and the loss is not carried to other years.
+
+In the report you can change the cost of capital and the estimates, and see how wrong they can be before the project stops paying. Full example: `python examples/finance_coffee_shop.py`.
 
 ## `riskchoice.ahp`
 

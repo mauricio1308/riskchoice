@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "riskchoice"
-version = "0.4.0"
-description = "Decision analysis under risk and uncertainty: decision trees, Monte Carlo simulation, Bayesian networks and group AHP, with interactive reports."
+version = "0.5.0"
+description = "Decision analysis under risk and uncertainty: decision trees, Monte Carlo simulation, Bayesian networks, cash flows and group AHP, with interactive reports."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -22,7 +22,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: Mathematics",
 ]
-keywords = ["decision tree", "Monte Carlo", "Bayesian network", "value of information", "AHP", "MCDA", "decision analysis", "group decision", "uncertainty"]
+keywords = ["decision tree", "Monte Carlo", "Bayesian network", "net present value", "value of information", "AHP", "MCDA", "decision analysis", "group decision", "uncertainty"]
 
 [project.optional-dependencies]
 fit = ["scipy>=1.10"]

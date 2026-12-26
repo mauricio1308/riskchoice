@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- `riskchoice.finance`: free cash flow, NPV, IRR, modified IRR, annual equivalent, benefit/cost and payback, for one project or for every trial of a simulation, with an interactive report.
+
 ## 0.4.0 (unreleased)
 
 - `riskchoice.bayes`: discrete Bayesian networks with exact inference, sensitivity to findings, a reader for Hugin files and an interactive report.

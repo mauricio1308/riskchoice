@@ -66,3 +66,7 @@ svg text { fill: var(--ink-2); font-size: 12px; } svg text.strong { fill: var(--
 .tree text.off { opacity: .75; }
 .key.square { background: none !important; border: 2px solid var(--ink); border-radius: 0; }
 .key.ring { background: none !important; border: 2px solid var(--ink); border-radius: 50%; }
+.tree .state { cursor: pointer; }
+.tree .state:hover .hit { stroke: var(--axis); }
+.tree .state:focus-visible { outline: none; }
+.tree .state:focus-visible .hit { stroke: var(--s0); stroke-width: 2; }

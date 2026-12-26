@@ -6,9 +6,10 @@ Decision analysis under risk and uncertainty in Python. Every method comes with 
 |---|---|
 | `riskchoice.tree` | Decisions in stages, with uncertain events |
 | `riskchoice.simulation` | Uncertain inputs, by Monte Carlo |
+| `riskchoice.bayes` | Causes and evidence, by Bayesian networks |
 | `riskchoice.ahp` | Several criteria, several people |
 
-Bayesian networks, cash flows and utility theory are planned.
+Cash flows and utility theory are planned.
 
 ## Install
 
@@ -61,6 +62,27 @@ sim.report("simulation.html", maximize=False, threshold=120)
 - `sim.fit("Buy")` tests which distribution an output resembles. It needs `pip install "riskchoice[fit]"`.
 
 In the report you can set a range and read its probability. Full example: `python examples/simulation_solar_or_grid.py`.
+
+## `riskchoice.bayes`
+
+```python
+from riskchoice.bayes import Network
+
+net = Network()
+net.add("Rain", {"Yes": 0.2, "No": 0.8})
+net.add("Sprinkler", {"On": 0.3, "Off": 0.7})
+net.add("Grass", {("Yes", "On"): {"Wet": 0.99, "Dry": 0.01}, ("Yes", "Off"): {"Wet": 0.9, "Dry": 0.1},
+                  ("No", "On"): {"Wet": 0.8, "Dry": 0.2}, ("No", "Off"): {"Wet": 0.05, "Dry": 0.95}},
+        parents=["Rain", "Sprinkler"])
+
+net.probabilities("Rain", {"Grass": "Wet"})       # from effect back to cause
+net.sensitivity("Rain", "Yes")                    # what would be most useful to find out
+net.report("network.html", target="Rain", state="Yes")
+```
+
+`Network.from_hugin("model.oobn")` reads Hugin files with discrete chance nodes. Probabilities are exact, not sampled; networks where many variables depend on each other can take too much memory.
+
+In the report you can click a state to mark it as known and see the whole network update. Full example: `python examples/bayes_machine_failure.py`.
 
 ## `riskchoice.ahp`
 

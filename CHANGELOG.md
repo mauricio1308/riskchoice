@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- `riskchoice.bayes`: discrete Bayesian networks with exact inference, sensitivity to findings, a reader for Hugin files and an interactive report.
+
 ## 0.3.0 (unreleased)
 
 - `riskchoice.simulation`: Monte Carlo with eleven distributions, rank correlations, percentiles, contribution to variance, chi-square goodness of fit (`riskchoice[fit]`) and an interactive report.

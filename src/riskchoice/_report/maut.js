@@ -31,6 +31,7 @@ app.append(h("h1", {}, D.title), h("p", { class: "note" }, T.sub), tiles,
   section(T.move, T.moveNote, h("div", { class: "controls" }, open.length > 1 ? [h("label", { for: "group" }, T.under), gPick] : null, h("button", { type: "button", onclick: () => { W = start.map(w => [...w]); build(); draw(); } }, T.reset)),
     h("div", { class: "cols" }, sliders, h("div", {}, lead, bars)), h("div", { class: "legend" }, C.map((c, i) => h("span", {}, key(color(i)), c)))));
 if (crit.length) app.append(section(T.sens, T.sensNote, h("div", { class: "controls" }, h("label", { for: "crit" }, T.of), kPick), h("div", { class: "legend" }, A.map((n, i) => h("span", {}, key(color(i), "line"), n))), chart, who));
+const explore = exploreCharts(() => { const f = finals(W); return { names: A, criteria: C, weights: f, values: C.map((_, j) => U.map(r => r[j])), totals: score(W), total: T.total, fmt: v => num(v, 3), tick: v => num(v, 1) }; });
 app.append(section(T.curve, T.curveNote, h("div", { class: "controls" }, h("label", { for: "attr" }, T.attr), aPick), curve), section(T.calc, T.calcNote, calc));
 
 let marks = [];
@@ -59,6 +60,7 @@ function draw() {
     for (let q = 1; q < cuts.length; q++) { const b = argmax(mix((cuts[q - 1] + cuts[q]) / 2)), last = ranges[ranges.length - 1]; if (last && last.b === b) last.to = cuts[q]; else if (cuts[q] > cuts[q - 1]) ranges.push({ b, from: cuts[q - 1], to: cuts[q] }); }
     who.replaceChildren(...ranges.map(r => h("p", { class: "lead" }, h("strong", {}, A[r.b]), ` ${T.wins} ${pct(r.from)} ${T.to} ${pct(r.to)}`)));
   }
+  explore();
   calc.replaceChildren(table([[T.attr], [T.final, 1], ...A.map(n => [n, 1])], [...C.map((c, j) => [c, pct(f[j], 2), ...A.map((_, i) => `${num(f[j], 3)} × ${num(U[i][j], 3)} = ${num(f[j] * U[i][j], 3)}`)]), [T.total, pct(1, 2), ...s.map(x => h("strong", {}, num(x, 3)))]]));
 }
 function drawCurve() {

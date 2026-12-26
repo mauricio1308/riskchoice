@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.6.0
+## 0.7.0 (2026-12-26)
+
+- AHP and MAUT reports: performance, head-to-head and two-criteria charts. In AHP, drag a bar to change its weight, and see the hierarchy with the weight of each criterion.
+
+## 0.6.0 (2026-12-26)
 
 - `riskchoice.tree`: decision trees with optimal policy, risk profile, exponential utility, value of perfect information, Bayesian revision, tornado and sweeps, and an interactive report.
 - `riskchoice.simulation`: Monte Carlo with eleven distributions, rank correlations, percentiles, contribution to variance, chi-square goodness of fit (`riskchoice[fit]`) and an interactive report.

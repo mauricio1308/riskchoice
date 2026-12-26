@@ -5,3 +5,4 @@ __pycache__/
 dist/
 build/
 examples/*.html
+.DS_Store

@@ -152,7 +152,7 @@ Group decisions with the Analytic Hierarchy Process (AHP) when people are unsure
 - **Where is the inconsistency?** The judgment that clashes most with the rest, and the value the rest imply.
 - **Where does the group disagree?** The comparisons where participants are furthest apart.
 
-`model.report("report.html")` puts all of this in one interactive page that works offline, in English or Spanish.
+`model.report("report.html")` puts all of this in one interactive page that works offline, in English or Spanish. It also has the sensitivity charts people know from commercial AHP software: dynamic, gradient, performance, head-to-head and two criteria at a time.
 
 ```python
 from riskchoice.ahp import Model

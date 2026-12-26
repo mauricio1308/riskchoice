@@ -18,6 +18,7 @@ const T = {
     who: "Who", group: "Group", implied: "Others imply", crNow: "CR", crAfter: "CR if changed",
     dis: "Where does the group disagree?", disNote: "Each dot is one participant. Further right means a stronger preference for the first item.",
     noDis: "Disagreement needs at least two participants.", equal: "equal", person: "Participant", own: "Each participant on their own", score: "Score",
+    tree: "What matters most?", treeNote: "The hierarchy: the wider the box, the more it weighs in the decision. It follows the sliders below.", total: "Total",
     over: (a, b) => `${a} over ${b}`,
   },
   es: {
@@ -39,20 +40,21 @@ const T = {
     who: "Quién", group: "Grupo", implied: "Los demás implican", crNow: "CR", crAfter: "CR si se cambia",
     dis: "¿Dónde discrepa el grupo?", disNote: "Cada punto es un participante. Más a la derecha, mayor preferencia por el primer elemento.",
     noDis: "Para ver discrepancias se necesitan al menos dos participantes.", equal: "igual", person: "Participante", own: "Cada participante por separado", score: "Puntaje",
+    tree: "¿Qué pesa más?", treeNote: "La jerarquía: mientras más ancha la caja, más pesa en la decisión. Sigue los controles de abajo.", total: "Total",
     over: (a, b) => `${a} sobre ${b}`,
   },
 }[LANG];
 
 // ---- model, mirrored from Model._synthesize ----
 const local = structuredClone(D.local);
+function score(L, n) {
+  const p = L[n], c = D.children[n];
+  if (!c.length) { const m = D.synthesis === "ideal" ? Math.max(...p) : 1; return p.map(x => x / m); }
+  const parts = c.map(k => score(L, k));
+  return D.alternatives.map((_, a) => parts.reduce((s, q, k) => s + p[k] * q[a], 0));
+}
 function synth(L) {
-  const score = n => {
-    const p = L[n], c = D.children[n];
-    if (!c.length) { const m = D.synthesis === "ideal" ? Math.max(...p) : 1; return p.map(x => x / m); }
-    const parts = c.map(score);
-    return D.alternatives.map((_, a) => parts.reduce((s, q, k) => s + p[k] * q[a], 0));
-  };
-  const s = score(D.goal), t = s.reduce((a, b) => a + b, 0);
+  const s = score(L, D.goal), t = s.reduce((a, b) => a + b, 0);
   return s.map(x => x / t);
 }
 document.title = D.goal + " · riskchoice";
@@ -72,7 +74,19 @@ if (parents.length) {
   const pick = h("select", { id: "parent", onchange: e => { parent = e.target.value; focus = 0; build(); } }, parents.map(p => h("option", { value: p }, p)));
   const pickW = h("select", { id: "crit", onchange: e => { focus = +e.target.value; draw(); } });
   const chart = h("div");
-  const sync = [];
+  const sync = [], tree = h("div");
+  let explore = null;
+  const setWeight = (k, v) => { local[parent] = reweight(local[parent], D.local[parent], k, v); focus = k; };
+  // Scores of the alternatives on each criterion under the chosen node, scaled so the results add up to 1.
+  const view = () => {
+    const v = D.children[parent].map(c => score(local, c)), raw = score(local, parent), t = raw.reduce((a, b) => a + b, 0);
+    return { names: D.alternatives, criteria: D.children[parent], weights: local[parent], values: v.map(q => q.map(x => x / t)), totals: raw.map(x => x / t), total: parent === D.goal ? T.total : parent, onWeight: (k, w) => { setWeight(k, w); draw(); } };
+  };
+  function branch(n, w, share) { // share: weight within its group
+    const c = D.children[n];
+    return h("div", { class: "branch", style: `flex:${Math.max(100 * share, 0.01)} 1 0` }, hover(h("div", { class: "box", style: `--tint:${Math.round(8 + 40 * w)}%` }, h("span", {}, n), h("span", { class: "num" }, pct(w))), n, [[null, pct(w), TX.weight.toLowerCase()]]),
+      c.length ? h("div", { class: "level" }, c.map((k, i) => branch(k, w * local[n][i], local[n][i]))) : null);
+  }
   const barEls = D.alternatives.map((a, i) => {
     const v = h("span", { class: "num" }), f = h("div", { class: "fill", style: `background:${color(i)}` });
     bars.append(h("div", { class: "bar" }, h("span", {}, a), v, h("div", { class: "track" }, f)));
@@ -83,7 +97,7 @@ if (parents.length) {
     D.children[parent].forEach((c, k) => {
       const out = h("span", { class: "num" }), id = "w" + k;
       const input = h("input", { type: "range", id, min: 0, max: 100, step: 0.1, oninput: e => {
-        local[parent] = reweight(local[parent], D.local[parent], k, e.target.value / 100); focus = k; draw(k);
+        setWeight(k, e.target.value / 100); draw(k);
       } });
       sync.push({ out, input });
       sliders.append(h("div", { class: "slider" }, h("label", { for: id }, c), out, input));
@@ -97,7 +111,9 @@ if (parents.length) {
     barEls.forEach(({ v, f }, i) => { v.textContent = pct(s[i]); f.style.width = 100 * s[i] / Math.max(top, 0.5) + "%"; });
     lead.replaceChildren(h("strong", {}, D.alternatives[argmax(s)]), " " + T.isFirst);
     pickW.value = focus;
+    tree.replaceChildren(h("div", { class: "level" }, D.children[D.goal].map((c, k) => branch(c, local[D.goal][k], local[D.goal][k]))));
     gradient(w);
+    if (explore) explore();
   }
   function gradient(w) {
     const xs = Array.from({ length: 101 }, (_, i) => i / 100), name = D.children[parent][focus];
@@ -108,6 +124,7 @@ if (parents.length) {
       yMin: 0, now: w[focus], nowLabel: `${T.now}: ${pct(w[focus])}`, tableLabel: T.table, tableAt: [0, 20, 40, 60, 80, 100],
     });
   }
+  app.append(section(T.tree, T.treeNote, tree));
   app.append(section(T.dyn, T.dynNote,
     h("div", { class: "controls" }, h("label", { for: "parent" }, T.under), pick, h("button", { type: "button", onclick: () => { Object.assign(local, structuredClone(D.local)); draw(); } }, T.reset)),
     h("div", { class: "cols" }, sliders, h("div", {}, lead, bars))));
@@ -115,7 +132,8 @@ if (parents.length) {
     h("div", { class: "controls" }, h("label", { for: "crit" }, T.weightOf), pickW),
     h("div", { class: "legend" }, D.alternatives.map((a, i) => h("span", {}, key(color(i), "line"), a))), chart));
   build();
-  onResize(chart, draw);
+  explore = exploreCharts(view);
+  onResize(chart, () => draw());
 }
 
 // ---- rank certainty ----

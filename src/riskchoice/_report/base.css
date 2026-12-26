@@ -70,3 +70,14 @@ svg text { fill: var(--ink-2); font-size: 12px; } svg text.strong { fill: var(--
 .tree .state:hover .hit { stroke: var(--axis); }
 .tree .state:focus-visible { outline: none; }
 .tree .state:focus-visible .hit { stroke: var(--s0); stroke-width: 2; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.sides { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+.duel { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-bottom: 14px; }
+.duel.sum { border-top: 1px solid var(--grid); padding-top: 14px; font-weight: 600; }
+.both { grid-column: 1 / -1; position: relative; height: 16px; margin-top: 4px; background: linear-gradient(var(--axis), var(--axis)) center / 1px 100% no-repeat; }
+.both div { position: absolute; top: 0; height: 100%; }
+.level { display: flex; gap: 2px; margin-top: 12px; }
+.branch { min-width: 0; }
+.branch > .box { background: color-mix(in srgb, var(--s0) var(--tint), var(--surface)); border-radius: 4px; padding: 8px 6px; min-height: 58px; font-size: 14px; line-height: 1.35; overflow: hidden; }
+.branch > .box span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.branch > .level { margin-top: 2px; }

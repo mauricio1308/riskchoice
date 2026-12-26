@@ -1,5 +1,7 @@
 # riskchoice
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25668456.svg)](https://doi.org/10.5281/zenodo.25668456)
+
 Decision analysis under risk and uncertainty in Python. Every method comes with an interactive report: one HTML file that works offline, in English or Spanish.
 
 | Module | For |
@@ -219,3 +221,7 @@ pytest
 ```
 
 The tests reproduce a published example (Saaty, 2008, *International Journal of Services Sciences* 1(1), 83–98) and check results that can be derived by hand.
+
+## Cite
+
+Delgado-Quintero, M. R. (2026). *riskchoice: decision analysis under risk and uncertainty in Python*. Zenodo. https://doi.org/10.5281/zenodo.25668456

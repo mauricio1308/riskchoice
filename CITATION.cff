@@ -7,6 +7,7 @@ authors:
   - given-names: "Mauricio R."
     family-names: "Delgado-Quintero"
     affiliation: "Universidad de los Andes"
+doi: 10.5281/zenodo.25668456
 license: MIT
 repository-code: "https://github.com/mauricio1308/riskchoice"
 url: "https://pypi.org/project/riskchoice/"

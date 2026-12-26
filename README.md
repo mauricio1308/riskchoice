@@ -81,7 +81,10 @@ net.sensitivity("Rain", "Yes")                    # what would be most useful to
 net.report("network.html", target="Rain", state="Yes")
 ```
 
-`Network.from_hugin("model.oobn")` reads Hugin files with discrete chance nodes. Probabilities are exact, not sampled; networks where many variables depend on each other can take too much memory.
+- `Network.from_data(cases, parents={"Rain": [], "Grass": ["Rain"]})` estimates the tables from observed cases, for arrows you already know. It does not search for the arrows.
+- `Network.from_hugin("model.oobn")` and `Network.from_bif("model.bif")` read files from other tools.
+
+Probabilities are exact, not sampled; networks where many variables depend on each other can take too much memory.
 
 In the report you can click a state to mark it as known and see the whole network update. Full example: `python examples/bayes_machine_failure.py`.
 

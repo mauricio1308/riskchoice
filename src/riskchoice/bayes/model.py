@@ -35,6 +35,19 @@ def _combine(factors, names: tuple[str, ...]) -> np.ndarray:
     return out
 
 
+def _parents_first(parents: dict[str, list[str]]) -> list[str]:
+    """Order the variables so that each one comes after its parents."""
+    waiting, order = dict(parents), []
+    while waiting:
+        ready = [n for n, given in waiting.items() if all(p not in waiting for p in given)]
+        if not ready:
+            raise ValueError("the arrows form a cycle")
+        for n in ready:
+            del waiting[n]
+        order += ready
+    return order
+
+
 class Network:
     """A Bayesian network. Add each variable after its parents::
 
@@ -206,17 +219,83 @@ class Network:
             tables[name] = (given.split(), [float(x) for x in re.findall(r"[-+\d.eE]+", m[1])])
         if not states or states.keys() != tables.keys():
             raise ValueError("this file does not have a table of probabilities for each node")
-        net, waiting = cls(), dict(tables)
-        while waiting:
-            ready = [n for n, (given, _) in waiting.items() if all(p not in waiting for p in given)]
-            if not ready:
-                raise ValueError("the network has a cycle")
-            for n in ready:
-                given, data = waiting.pop(n)
-                size = len(states[n]) * int(np.prod([len(states[p]) for p in given]))
-                if len(data) != size:
-                    raise ValueError(f"{n!r} has {len(data)} probabilities and needs {size}")
-                net._store(labels[n], states[n], [labels[p] for p in given], np.array(data))
+        net = cls()
+        for n in _parents_first({n: given for n, (given, _) in tables.items()}):
+            given, data = tables[n]
+            size = len(states[n]) * int(np.prod([len(states[p]) for p in given]))
+            if len(data) != size:
+                raise ValueError(f"{n!r} has {len(data)} probabilities and needs {size}")
+            net._store(labels[n], states[n], [labels[p] for p in given], np.array(data))
+        return net
+
+    @classmethod
+    def from_bif(cls, path) -> Network:
+        """Read a file in the BIF format, which other Python and R packages write."""
+        text = re.sub(r"//[^\n]*", "", Path(path).read_text(encoding="utf-8"))
+        states = {n.strip(): [s.strip() for s in body.split(",")] for n, body in re.findall(
+            r"\bvariable\s+(\S+)\s*\{\s*type\s+discrete\s*\[\s*\d+\s*\]\s*\{([^}]*)\}", text)}
+        blocks = {}
+        for head, body in re.findall(r"\bprobability\s*\(([^)]*)\)\s*\{(.*?)\}", text, re.S):
+            name, _, given = head.partition("|")
+            blocks[name.strip()] = ([p.strip() for p in given.split(",") if p.strip()], body)
+        if not states or states.keys() != blocks.keys():
+            raise ValueError("this file does not have a table of probabilities for each discrete variable")
+
+        def numbers(s):
+            return [float(x) for x in s.replace(",", " ").split()]
+
+        net = cls()
+        for n in _parents_first({n: given for n, (given, _) in blocks.items()}):
+            given, body = blocks[n]
+            if given:
+                rows = {tuple(s.strip() for s in k.split(",")): dict(zip(states[n], numbers(v)))
+                        for k, v in re.findall(r"\(([^)]*)\)([^;]*);", body)}
+            else:
+                m = re.search(r"\btable\b([^;]*);", body)
+                rows = dict(zip(states[n], numbers(m[1]))) if m else {}
+            net.add(n, rows, given)
+        return net
+
+    @classmethod
+    def from_data(cls, data, parents: dict, prior: float = 0.0) -> Network:
+        """Estimate the tables from observed cases, for arrows you already know.
+
+        ``data`` has one column per variable, such as a pandas ``DataFrame`` or a
+        dictionary of lists, and ``parents`` maps every variable to its parents:
+        ``{"Rain": [], "Grass": ["Rain"]}``. Each probability is a share of the cases.
+        ``prior`` adds that many imaginary cases to every cell; 1 avoids zeros when some
+        combinations are rare.
+        """
+        parents = {n: [p] if isinstance(p, str) else list(p) for n, p in parents.items()}
+        for n, given in parents.items():
+            for p in given:
+                if p not in parents:
+                    raise ValueError(f"{n!r} has the parent {p!r}, which is missing from parents")
+        if prior < 0:
+            raise ValueError("prior cannot be negative")
+        states, codes = {}, {}
+        for n in parents:
+            column = list(data[n])
+            if any(v is None or v != v for v in column):
+                raise ValueError(f"{n!r} has missing values")
+            column = np.array([str(v) for v in column])
+            values, codes[n] = np.unique(column, return_inverse=True)
+            states[n] = values.tolist()
+        if len({len(c) for c in codes.values()}) != 1:
+            raise ValueError("every column must have the same number of cases")
+        net = cls()
+        for n in _parents_first(parents):
+            axes = [*parents[n], n]
+            count = np.full([len(states[a]) for a in axes], float(prior))
+            np.add.at(count, tuple(codes[a].reshape(-1) for a in axes), 1)
+            total = count.sum(axis=-1, keepdims=True)
+            if (total == 0).any():
+                where = np.argwhere(total[..., 0] == 0)[0]
+                seen = {p: states[p][i] for p, i in zip(parents[n], where)}
+                raise ValueError(f"{n!r}: no case has {seen}; use prior=1 to fill the gaps")
+            if len(states[n]) < 2:
+                raise ValueError(f"{n!r} always has the same value")
+            net._store(n, states[n], parents[n], count / total)
         return net
 
     def report(self, path, target: str | None = None, state: str | None = None, title: str = "Bayesian network",

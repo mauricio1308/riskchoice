@@ -113,7 +113,7 @@ const cards = V.map((v, k) => {
     const Y = y(k) + HH + i * RH, bx = x(k) + 102, bw = 48;
     const bar = h("rect", { x: bx, y: Y + 4, height: 12, rx: 2 }), tick = h("rect", { x: bx + bw * prior[k][i] - 1, y: Y + 2, width: 2, height: 16, fill: "var(--ink)" });
     const text = h("text", { x: x(k) + CW - 8, y: Y + 14, "text-anchor": "end", class: "strong", style: "font-variant-numeric:tabular-nums" });
-    const name = h("text", { x: x(k) + 10, y: Y + 14 }, short(s, 14)), hit = h("rect", { x: x(k) + 4, y: Y, width: CW - 8, height: RH, rx: 4, fill: "transparent", class: "hit" });
+    const name = h("text", { x: x(k) + 10, y: Y + 14 }, short(s, 13)), hit = h("rect", { x: x(k) + 4, y: Y, width: CW - 8, height: RH, rx: 4, fill: "transparent", class: "hit" });
     const act = () => toggle(k, i), g = h("g", { class: "state", tabindex: "0", role: "button", onclick: act, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } } },
       h("rect", { x: bx, y: Y + 4, width: bw, height: 12, rx: 2, fill: "var(--grid)" }), bar, tick, name, text, hit);
     g.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, `${v.name}: ${s}`, [["var(--s0)", pct(now[k][i], 2), T.chance.toLowerCase()], [null, pct(prior[k][i], 2), T.mark.toLowerCase()]]));

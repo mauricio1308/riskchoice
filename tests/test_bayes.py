@@ -125,6 +125,63 @@ def test_read_hugin(tmp_path):
         Network.from_hugin(path)
 
 
+BIF = """network unknown { }
+variable Grass { type discrete [ 2 ] { Wet, Quite dry }; }
+variable Rain { type discrete [ 3 ] { 0-2, 2-4, >4 }; }
+probability ( Grass | Rain ) {
+  ( 0-2 ) 0.1, 0.9;
+  ( >4 ) 1.0, 0.0;
+  ( 2-4 ) 5e-1, 0.5;
+}
+probability ( Rain ) { table 0.7, 0.2, 0.1 ; }
+"""
+
+
+def test_read_bif(tmp_path):
+    path = tmp_path / "n.bif"
+    path.write_text(BIF)
+    net = Network.from_bif(path)
+    assert net.probabilities("Grass")["Wet"] == pytest.approx(0.07 + 0.1 + 0.1)
+    assert net.probabilities("Rain", {"Grass": "Wet"})[">4"] == pytest.approx(0.1 / 0.27)
+    path.write_text(BIF.replace("( >4 ) 1.0, 0.0;", ""))
+    with pytest.raises(ValueError, match="missing"):
+        Network.from_bif(path)
+
+
+def test_tables_from_data():
+    data = {"Wet": ["y", "y", "n", "n", "n"], "Rain": [1, 1, 1, 0, 0]}
+    net = Network.from_data(data, {"Wet": "Rain", "Rain": []})
+    assert net.probabilities("Rain") == pytest.approx({"0": 0.4, "1": 0.6})
+    assert net.probabilities("Wet", {"Rain": "1"})["y"] == pytest.approx(2 / 3)
+    smooth = Network.from_data(data, {"Wet": "Rain", "Rain": []}, prior=1)
+    assert smooth.probabilities("Wet", {"Rain": "0"})["y"] == pytest.approx(1 / 4)
+    assert smooth.probabilities("Rain")["1"] == pytest.approx(4 / 7)
+
+
+def test_tables_from_many_cases_recover_the_network():
+    net, rng, n = build(), np.random.default_rng(0), 200_000
+    data = {}
+    for v in net.variables.values():
+        p = v.table[tuple(data[x] for x in v.parents)] if v.parents else np.broadcast_to(v.table, (n, len(v.states)))
+        data[v.name] = (rng.random((n, 1)) > p.cumsum(axis=1)).sum(axis=1)
+    named = {k: np.array(net.variables[k].states)[c] for k, c in data.items()}
+    learned = Network.from_data(named, {v.name: v.parents for v in net.variables.values()})
+    e = {"Bad parts": "Many"}
+    assert learned.probabilities("Wear", e) == pytest.approx(net.probabilities("Wear", e), abs=0.01)
+
+
+@pytest.mark.parametrize("data, parents, message", [
+    ({"a": [1, 0], "b": [1, 0], "c": [1, 0]}, {"a": [], "b": [], "c": ["a", "b"]}, "use prior=1"),
+    ({"a": [1, 0], "b": [1, 0]}, {"a": ["b"], "b": ["a"]}, "cycle"),
+    ({"a": [1, 0], "b": [1, 0]}, {"a": ["b"]}, "missing from parents"),
+    ({"a": [1, float("nan")]}, {"a": []}, "missing values"), ({"a": [1, 1]}, {"a": []}, "same value"),
+    ({"a": [1, 0], "b": [1, 0, 1]}, {"a": [], "b": []}, "same number of cases"),
+])
+def test_bad_data_is_explained(data, parents, message):
+    with pytest.raises(ValueError, match=message):
+        Network.from_data(data, parents)
+
+
 @pytest.mark.parametrize("lang", ["en", "es"])
 def test_report(tmp_path, lang):
     html = build().report(tmp_path / "b.html", title="</script>", lang=lang).read_text(encoding="utf-8")

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "riskchoice: decision analysis under risk and uncertainty in Python"
+abstract: "Decision trees, Monte Carlo simulation, Bayesian networks, cash flows, utility theory, multi-attribute utility and group AHP, each with an interactive report that works offline, in English or Spanish."
+authors:
+  - given-names: "Mauricio R."
+    family-names: "Delgado-Quintero"
+    affiliation: "Universidad de los Andes"
+license: MIT
+repository-code: "https://github.com/mauricio1308/riskchoice"
+url: "https://pypi.org/project/riskchoice/"
+keywords:
+  - decision analysis
+  - decision trees
+  - Monte Carlo simulation
+  - Bayesian networks
+  - utility theory
+  - AHP
+  - teaching

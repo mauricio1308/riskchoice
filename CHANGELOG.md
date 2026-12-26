@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 (2026-12-26)
+
+- Citation metadata, so the package can be cited.
+
 ## 0.7.0 (2026-12-26)
 
 - AHP and MAUT reports: performance, head-to-head and two-criteria charts. In AHP, drag a bar to change its weight, and see the hierarchy with the weight of each criterion.

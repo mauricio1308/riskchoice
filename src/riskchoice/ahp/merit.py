@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .._winners import winners
 from .model import Model
 
 
@@ -59,23 +60,7 @@ class BenefitRisk:
 
     def winners(self) -> list[dict]:
         """Which alternative is best over each range of the benefits weight, from 0 to 1."""
-        at0, at1 = self.index(0), self.index(1)
-        cuts = {0.0, 1.0}
-        n = len(self.alternatives)
-        for i in range(n):
-            for j in range(i + 1, n):
-                d0, d1 = at0[i] - at0[j], at1[i] - at1[j]
-                if d0 * d1 < 0:
-                    cuts.add(float(d0 / (d0 - d1)))
-        cuts = sorted(cuts)
-        out: list[dict] = []
-        for a, b in zip(cuts, cuts[1:]):
-            best = self.alternatives[int(np.argmax(self.index((a + b) / 2)))]
-            if out and out[-1]["best"] == best:
-                out[-1]["to"] = b
-            else:
-                out.append({"best": best, "from": a, "to": b})
-        return out
+        return winners(self.alternatives, self.index(0), self.index(1))
 
     def report(self, path, title: str = "Benefits and risks", lang: str = "en",
                labels: tuple[str, str] | None = None) -> Path:

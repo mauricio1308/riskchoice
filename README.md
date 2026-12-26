@@ -8,9 +8,8 @@ Decision analysis under risk and uncertainty in Python. Every method comes with 
 | `riskchoice.simulation` | Uncertain inputs, by Monte Carlo |
 | `riskchoice.bayes` | Causes and evidence, by Bayesian networks |
 | `riskchoice.finance` | Investment projects and their indicators |
+| `riskchoice.utility` | Attitude to risk, and several attributes (MAUT) |
 | `riskchoice.ahp` | Several criteria, several people |
-
-Utility theory is planned.
 
 ## Install
 
@@ -107,6 +106,42 @@ shop.report("project.html", rate=0.14)
 - A year with a loss pays no tax, and the loss is not carried to other years.
 
 In the report you can change the cost of capital and the estimates, and see how wrong they can be before the project stops paying. Full example: `python examples/finance_coffee_shop.py`.
+
+## `riskchoice.utility`
+
+How much risk to take:
+
+```python
+from riskchoice.simulation import Normal
+from riskchoice.utility import Prospects, implied_risk_tolerance
+
+jobs = Prospects({"Company": Normal(60, 3), "Startup": {30: 0.35, 70: 0.45, 160: 0.2}})
+jobs.expected_values()                                 # Startup is better on average
+tolerance = implied_risk_tolerance({100: 0.5, 0: 0.5}, 35)   # "I would take 35 instead of the coin toss"
+jobs.certainty_equivalents(tolerance)                  # sure amount worth as much as each one
+jobs.dominated()                                       # choices that hold for everyone
+jobs.report("risk.html", risk_tolerance=tolerance)
+```
+
+Several attributes, each in its own units:
+
+```python
+from riskchoice.utility import Maut
+
+m = Maut("Flat", {"Centre": {"Rent": 900, "Light": 3}, "Suburb": {"Rent": 600, "Light": 5}}, ["Rent", "Light"])
+m.scale("Rent", worst=1000, best=500)
+m.scale("Light", curve={1: 0, 3: 0.8, 5: 1})           # the first improvements matter most
+m.swing("Flat", {"Rent": 100, "Light": 60})            # swing weights
+m.utilities()
+m.winners("Rent")                                      # which one wins over each range of the weight
+m.report("maut.html")
+```
+
+- Outcomes can be `{amount: probability}`, a list of equally likely amounts, the outputs of a simulation or a distribution.
+- `ExponentialUtility` has constant risk aversion; `PowerUtility` suits total wealth.
+- The utility over several attributes is additive: preferences for one must not depend on the others.
+
+Full example: `python examples/utility_choose_a_job.py`.
 
 ## `riskchoice.ahp`
 

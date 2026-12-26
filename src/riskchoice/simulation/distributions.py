@@ -26,6 +26,10 @@ class Distribution:
         """Value below which a proportion ``u`` of the outcomes fall."""
         raise NotImplementedError
 
+    def log_mgf(self, t: float) -> float | None:
+        """Logarithm of the mean of ``exp(t * x)``, or ``None`` without a formula for it."""
+        return None
+
     def from_normal(self, z):
         return self.quantile(np.clip(_phi(z), 1e-16, 1 - 1e-16))
 
@@ -47,6 +51,9 @@ class Normal(Distribution):
 
     def from_normal(self, z):
         return self.mean + self.sd * z
+
+    def log_mgf(self, t):
+        return self.mean * t + (self.sd * t) ** 2 / 2
 
 
 @dataclass(frozen=True)
@@ -84,6 +91,10 @@ class Uniform(Distribution):
 
     def quantile(self, u):
         return self.low + (self.high - self.low) * np.asarray(u)
+
+    def log_mgf(self, t):
+        a = abs(t) * (self.high - self.low)  # measured from the end that weighs most, to avoid overflow
+        return t * (self.high if t > 0 else self.low) + (log(-np.expm1(-a) / a) if a > 0 else 0.0)
 
 
 @dataclass(frozen=True)
@@ -147,6 +158,9 @@ class Exponential(Distribution):
     def quantile(self, u):
         return -self.mean * np.log1p(-np.asarray(u))
 
+    def log_mgf(self, t):
+        return -np.log1p(-self.mean * t) if self.mean * t < 1 else np.inf
+
 
 @dataclass(frozen=True)
 class Gamma(Distribution):
@@ -170,6 +184,9 @@ class Gamma(Distribution):
         x = np.linspace(max(0.0, k - 12 * sqrt(k)), k + 12 * sqrt(k) + 40, 40001)
         logx = np.log(np.maximum(x, 1e-300))
         return self.scale * _from_density(x, np.exp((k - 1) * (logx - log(k)) - (x - k)), u)
+
+    def log_mgf(self, t):
+        return -self.shape * np.log1p(-self.scale * t) if self.scale * t < 1 else np.inf
 
 
 def _from_table(values: np.ndarray, p: np.ndarray, u):
@@ -216,6 +233,9 @@ class Binomial(Distribution):
                 + (self.n - i) * log(1 - self.p) for i in k]
         return _from_table(k.astype(float), np.exp(logp), u)
 
+    def log_mgf(self, t):
+        return self.n * np.logaddexp(log(1 - self.p), log(self.p) + t)
+
 
 @dataclass(frozen=True)
 class Poisson(Distribution):
@@ -229,6 +249,9 @@ class Poisson(Distribution):
     def quantile(self, u):
         k = np.arange(int(self.mean + 12 * sqrt(self.mean) + 40))
         return _from_table(k.astype(float), np.exp([i * log(self.mean) - self.mean - lgamma(i + 1) for i in k]), u)
+
+    def log_mgf(self, t):
+        return self.mean * np.expm1(t)
 
 
 @dataclass(frozen=True)
@@ -246,3 +269,7 @@ class Geometric(Distribution):
 
     def quantile(self, u):
         return np.maximum(1.0, np.ceil(np.log1p(-np.asarray(u)) / log(1 - self.p)))
+
+    def log_mgf(self, t):
+        rest = log(1 - self.p) + t
+        return log(self.p) + t - np.log(-np.expm1(rest)) if rest < 0 else np.inf

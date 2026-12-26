@@ -1,3 +1,3 @@
-"""Decision analysis under risk and uncertainty. See ``tree``, ``simulation``, ``bayes``, ``finance`` and ``ahp``."""
+"""Decision analysis under risk and uncertainty. See ``tree``, ``simulation``, ``bayes``, ``finance``, ``utility`` and ``ahp``."""
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"

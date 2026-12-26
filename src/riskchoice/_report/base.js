@@ -75,7 +75,7 @@ function lineChart(host, o) {
   const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0 || 1) * (H - Tp - B);
   const svg = h("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": o.label });
   yt.forEach(v => svg.append(h("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: Math.abs(v) < step * 1e-6 ? "var(--axis)" : "var(--grid)" }), h("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end" }, fmtY(v))));
-  const xt = ticks(x0, x1, W < 500 ? 3 : 5), fmtX = o.plain ? tickFmt(xt) : o.xFmt;
+  const xt = o.xTicks || ticks(x0, x1, W < 500 ? 3 : 5), fmtX = o.plain ? tickFmt(xt) : o.xFmt;
   xt.forEach(v => svg.append(h("text", { x: X(v), y: H - B + 18, "text-anchor": X(v) > W - R - 20 ? "end" : "middle" }, fmtX(v))));
   svg.append(h("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, o.xLabel));
   if (o.now != null) {

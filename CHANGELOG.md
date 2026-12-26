@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+- `riskchoice.utility`: certainty equivalents, risk premium, risk tolerance from one answer, stochastic dominance and multi-attribute utility (MAUT) with swing weights, with two interactive reports.
+
 ## 0.5.0 (unreleased)
 
 - `riskchoice.finance`: free cash flow, NPV, IRR, modified IRR, annual equivalent, benefit/cost and payback, for one project or for every trial of a simulation, with an interactive report.

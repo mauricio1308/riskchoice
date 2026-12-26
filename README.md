@@ -1,6 +1,40 @@
 # riskchoice
 
-Decision analysis under risk and uncertainty in Python. This first release covers one method; utility theory, decision trees and Monte Carlo simulation are planned.
+Decision analysis under risk and uncertainty in Python. Every method comes with an interactive report: one HTML file that works offline, in English or Spanish.
+
+| Module | For |
+|---|---|
+| `riskchoice.tree` | Decisions in stages, with uncertain events |
+| `riskchoice.ahp` | Several criteria, several people |
+
+Monte Carlo simulation, Bayesian networks and utility theory are planned.
+
+## Install
+
+```bash
+pip install riskchoice
+```
+
+## `riskchoice.tree`
+
+```python
+from riskchoice.tree import Chance, Decision, Tree
+
+demand = Chance("Demand", {"High": (0.4, 900), "Low": (0.6, 150)})   # (probability, amount)
+tree = Tree(Decision("Launch?", {"Launch": (-400, demand), "Wait": 0}))  # (amount on the way, what follows)
+
+tree.options                                      # value of each first choice
+tree.policy()                                     # what to do at every decision
+tree.risk_profile().probability_below(0)          # chance of a loss
+tree.value_of_perfect_information("Demand")       # most worth paying to know it first
+tree.report("tree.html", lang="en")
+```
+
+- `Tree(root, maximize=False)` works with costs; `risk_tolerance=R` compares certainty equivalents under exponential utility instead of expected values.
+- `revise(prior, likelihood)` applies Bayes' theorem, for trees with a test or study.
+- `tornado(build, ranges)` and `sweep(build, base, name, values)` rebuild the tree with other inputs.
+
+In the report you can fold branches, move probabilities and see the policy change, and read how each node is calculated. Full example: `python examples/tree_product_launch.py`.
 
 ## `riskchoice.ahp`
 
@@ -12,14 +46,6 @@ Group decisions with the Analytic Hierarchy Process (AHP) when people are unsure
 - **Where does the group disagree?** The comparisons where participants are furthest apart.
 
 `model.report("report.html")` puts all of this in one interactive page that works offline, in English or Spanish.
-
-## Install
-
-```bash
-pip install riskchoice
-```
-
-## Use
 
 ```python
 from riskchoice.ahp import Model
@@ -48,7 +74,18 @@ Sub-criteria are nested dicts: `{"Cost": {}, "Access": {"Transit": {}, "Parking"
 
 A full example with synthetic data: `python examples/ahp_library_site.py`.
 
-## Method
+To weigh benefits against risks or costs, `BenefitRisk` takes two models, or a model and a plain table:
+
+```python
+from riskchoice.ahp import BenefitRisk
+
+both = BenefitRisk(m, {"North": 120, "South": 95}, benefit_weight=0.6)
+both.ranking
+both.winners()      # which alternative wins over each range of the weight
+both.report("benefit_cost.html", labels=("Benefits", "Costs"))
+```
+
+### Method
 
 | Step | Choice |
 |---|---|
@@ -60,7 +97,7 @@ A full example with synthetic data: `python examples/ahp_library_site.py`.
 | Implied judgment | Harker's method for incomplete matrices, dropping one judgment at a time |
 | Tipping point | One pooled judgment moved over 1/9 to 9, the rest fixed |
 
-## Limits
+### Limits
 
 - Every participant must complete all comparisons under a node they judge; they may skip whole nodes.
 - Rank probabilities depend on the uncertainty you assume. `factor` is an assumption, not an estimate, and the report uses 1.5 unless told otherwise.

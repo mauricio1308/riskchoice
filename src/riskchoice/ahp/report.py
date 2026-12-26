@@ -2,11 +2,7 @@
 
 from __future__ import annotations
 
-import json
-from importlib.resources import files
-from pathlib import Path
-
-LANGUAGES = ("en", "es")
+from .._report import write_page
 
 
 def report_data(model, samples: int, factor: float, seed) -> dict:
@@ -38,12 +34,5 @@ def report_data(model, samples: int, factor: float, seed) -> dict:
     }
 
 
-def write_report(model, path, lang="en", samples=5000, factor=1.5, seed=0) -> Path:
-    if lang not in LANGUAGES:
-        raise ValueError(f"lang must be one of {LANGUAGES}")
-    payload = json.dumps(report_data(model, samples, factor, seed), ensure_ascii=False)
-    payload = payload.replace("<", "\\u003c")  # names cannot close the script element
-    page = files(__package__).joinpath("report.html").read_text(encoding="utf-8")
-    path = Path(path)
-    path.write_text(page.replace("__LANG__", lang).replace("__DATA__", payload), encoding="utf-8")
-    return path
+def write_report(model, path, lang="en", samples=5000, factor=1.5, seed=0):
+    return write_page(path, "ahp", report_data(model, samples, factor, seed), lang)

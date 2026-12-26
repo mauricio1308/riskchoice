@@ -4,13 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "riskchoice"
-version = "0.1.0"
-description = "Decision analysis under risk and uncertainty, starting with group AHP."
+version = "0.2.0"
+description = "Decision analysis under risk and uncertainty: decision trees and group AHP, with interactive reports."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
-keywords = ["AHP", "MCDA", "decision analysis", "group decision", "uncertainty"]
+authors = [{ name = "Mauricio Ricardo Delgado" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
+  "Natural Language :: Spanish",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+keywords = ["decision tree", "value of information", "AHP", "MCDA", "decision analysis", "group decision", "uncertainty"]
 
 [project.optional-dependencies]
 test = ["pytest"]

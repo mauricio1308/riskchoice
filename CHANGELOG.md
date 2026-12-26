@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- `riskchoice.tree`: decision trees with optimal policy, risk profile, exponential utility, value of perfect information, Bayesian revision, tornado and sweeps, and an interactive report.
+- `riskchoice.ahp.BenefitRisk`: weigh a benefits hierarchy against risks or costs, with its own report.
+- Author and classifiers in the package metadata.
+
 ## 0.1.0 (2026-12-26)
 
 - `riskchoice.ahp`: group AHP with distributive and ideal synthesis.

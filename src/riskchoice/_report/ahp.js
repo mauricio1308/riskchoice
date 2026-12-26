@@ -1,73 +1,3 @@
-<!DOCTYPE html>
-<html lang="__LANG__">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>riskchoice</title>
-<style>
-:root {
-  color-scheme: light;
-  --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --grid: #e7e7e7; --axis: #c2c2c2;
-  --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: #f2a600; --s4: #ee7fac; --s5: #008a17; --s6: #6a4ce2; --s7: #ec4647;
-  --other: #9c9c9c; --critical: #dc3c3d; --good: #0aac23;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
-    --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05; --s4: #e24d8b; --s5: #0aac23; --s6: #9887ef; --s7: #eb6263;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
-h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
-h2 { font-size: 18px; margin: 0 0 4px; }
-p { margin: 0; max-width: 70ch; }
-.note { color: var(--ink-2); font-size: 14px; }
-section { background: var(--surface); border-radius: 12px; padding: 20px; margin-top: 16px; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 24px; }
-.tile .label { color: var(--ink-2); font-size: 14px; }
-.tile .value { font-size: 26px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 16px; }
-@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
-.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
-select, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--s0); outline-offset: 2px; }
-.slider { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-bottom: 14px; }
-.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--ink-2); margin: 4px 0 0; }
-.num { font-variant-numeric: tabular-nums; }
-.bar { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-bottom: 14px; }
-.track { grid-column: 1 / -1; height: 14px; margin-top: 4px; border-left: 1px solid var(--axis); }
-.fill { height: 100%; border-radius: 0 4px 4px 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0; font-size: 14px; color: var(--ink-2); }
-.key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.key.line { height: 3px; border-radius: 2px; vertical-align: 4px; }
-.key.dot { border-radius: 50%; } .key.diamond { width: 10px; height: 10px; border-radius: 1px; transform: rotate(45deg); }
-.stack { display: flex; gap: 2px; height: 22px; margin-top: 4px; }
-.stack div { border-radius: 3px; }
-.stackrow { margin-bottom: 14px; }
-.scroll { overflow-x: auto; margin-top: 12px; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
-th { color: var(--ink-2); font-weight: 500; }
-th.r, td.r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-details { margin-top: 12px; font-size: 14px; } summary { cursor: pointer; color: var(--ink-2); }
-svg { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; }
-svg text { fill: var(--ink-2); font-size: 12px; } svg text.strong { fill: var(--ink); }
-#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 13px; box-shadow: 0 2px 12px rgba(0,0,0,.25); display: none; z-index: 2; max-width: 280px; }
-#tip .head { color: var(--ink-2); }
-</style>
-</head>
-<body>
-<main id="app"></main>
-<div id="tip" role="status"></div>
-<script type="application/json" id="data">__DATA__</script>
-<script>
-"use strict";
-const D = JSON.parse(document.getElementById("data").textContent);
-const LANG = document.documentElement.lang;
 const T = {
   en: {
     best: "Highest score", first: "Chance it ranks first", cr: "Worst consistency ratio", people: "Participants",
@@ -112,44 +42,6 @@ const T = {
     over: (a, b) => `${a} sobre ${b}`,
   },
 }[LANG];
-const nf = d => new Intl.NumberFormat(LANG, { minimumFractionDigits: d, maximumFractionDigits: d });
-const num = (x, d = 2) => nf(d).format(x), pct = (x, d = 1) => num(100 * x, d) + "%";
-const ratio = (v, d = 1) => v >= 0.995 ? num(v, d) : "1/" + num(1 / v, d);
-const color = i => i < 8 ? `var(--s${i})` : "var(--other)";
-const RAMP = ["#0e3d7e", "#1b64be", "#338ced", "#6aabf1", "#9dc8f7", "#cce3fd"];
-const rampAt = (k, n) => RAMP[n < 2 ? 0 : Math.round(k * (RAMP.length - 1) / (n - 1))];
-
-// Names come from user data: always text nodes, never markup.
-function h(tag, props = {}, ...kids) {
-  const svg = ["svg", "line", "path", "circle", "rect", "text", "g"].includes(tag);
-  const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) k.startsWith("on") ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
-  el.append(...kids.flat().filter(x => x != null));
-  return el;
-}
-const key = (c, cls = "") => h("span", { class: "key " + cls, style: `background:${c}` });
-const tipBox = document.getElementById("tip");
-function showTip(x, y, head, rows) {
-  tipBox.replaceChildren(h("div", { class: "head" }, head), ...rows.map(([c, v, n]) => h("div", {}, c ? key(c, "line") : null, h("strong", { class: "num" }, v), " " + n)));
-  tipBox.style.display = "block";
-  const r = tipBox.getBoundingClientRect();
-  tipBox.style.left = Math.max(4, Math.min(x + 14, innerWidth - r.width - 8)) + "px";
-  tipBox.style.top = Math.max(4, y + 14 + r.height > innerHeight ? y - r.height - 10 : y + 14) + "px";
-}
-const hideTip = () => { tipBox.style.display = "none"; };
-function hover(el, head, rows) {
-  const at = () => { const r = el.getBoundingClientRect(); showTip(r.left + r.width / 2, r.bottom - 8, head, rows); };
-  el.setAttribute("tabindex", "0");
-  el.setAttribute("role", "img");
-  el.setAttribute("aria-label", head + ": " + rows.map(r => r[1] + " " + r[2]).join(", "));
-  el.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, head, rows));
-  el.addEventListener("pointerleave", hideTip); el.addEventListener("focus", at); el.addEventListener("blur", hideTip);
-  return el;
-}
-const table = (cols, rows) => h("div", { class: "scroll" }, h("table", {},
-  h("thead", {}, h("tr", {}, cols.map(([c, r]) => h("th", r ? { class: "r" } : {}, c)))),
-  h("tbody", {}, rows.map(row => h("tr", {}, row.map((c, i) => h("td", cols[i][1] ? { class: "r" } : {}, c)))))));
-const section = (title, note, ...kids) => h("section", {}, h("h2", {}, title), h("p", { class: "note" }, note), ...kids);
 
 // ---- model, mirrored from Model._synthesize ----
 const local = structuredClone(D.local);
@@ -163,17 +55,8 @@ function synth(L) {
   const s = score(D.goal), t = s.reduce((a, b) => a + b, 0);
   return s.map(x => x / t);
 }
-function reweight(w, base, k, v) {
-  const rest = w.reduce((s, x, i) => i === k ? s : s + x, 0), src = rest > 1e-9 ? w : base;
-  const total = src.reduce((s, x, i) => i === k ? s : s + x, 0);
-  return src.map((x, i) => i === k ? v : x * (1 - v) / total);
-}
-const argmax = v => v.indexOf(Math.max(...v));
-
-const app = document.getElementById("app");
 document.title = D.goal + " · riskchoice";
 const win = argmax(D.scores), worst = D.inconsistencies.length ? D.inconsistencies[0].cr : 0;
-const tile = (label, value, sub) => h("div", { class: "tile" }, h("div", { class: "label" }, label), h("div", { class: "value" }, value), sub ? h("div", { class: "note" }, sub) : null);
 app.append(h("h1", {}, D.goal), h("p", { class: "note" }, `AHP · ${T.method[D.synthesis]}`),
   h("div", { class: "tiles" },
     tile(T.best, D.alternatives[win], pct(D.scores[win])),
@@ -217,34 +100,13 @@ if (parents.length) {
     gradient(w);
   }
   function gradient(w) {
-    const W = Math.max(280, chart.clientWidth || 1000), H = 340, L = 48, R = 16, Tp = 24, B = 44;
-    const xs = Array.from({ length: 101 }, (_, i) => i / 100);
-    const at = t => synth({ ...local, [parent]: reweight(w, D.local[parent], focus, t) });
-    const ys = xs.map(at), max = Math.ceil(10 * Math.max(...ys.flat())) / 10;
-    const X = t => L + t * (W - L - R), Y = v => H - B - v / max * (H - Tp - B);
-    const name = D.children[parent][focus];
-    const svg = h("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": `${T.grad}: ${name}` });
-    const step = max > 0.5 ? 0.2 : 0.1;
-    for (let v = 0; v <= max + 1e-9; v += step) svg.append(h("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v ? "var(--grid)" : "var(--axis)" }), h("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end" }, pct(v, 0)));
-    for (let t = 0; t <= 1.001; t += 0.2) svg.append(h("text", { x: X(t), y: H - B + 18, "text-anchor": "middle" }, pct(t, 0)));
-    svg.append(h("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, `${T.weightOf} ${name}`));
-    const nx = X(w[focus]), right = w[focus] > 0.85;
-    svg.append(h("line", { x1: nx, x2: nx, y1: Tp - 6, y2: H - B, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }),
-      h("text", { x: nx + (right ? -6 : 6), y: Tp - 8, "text-anchor": right ? "end" : "start", class: "strong" }, `${T.now}: ${pct(w[focus])}`));
-    D.alternatives.forEach((_, a) => svg.append(h("path", { d: "M" + xs.map((t, i) => X(t).toFixed(1) + " " + Y(ys[i][a]).toFixed(1)).join("L"), fill: "none", stroke: color(a), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" })));
-    const cross = h("line", { y1: Tp, y2: H - B, stroke: "var(--axis)", visibility: "hidden" });
-    svg.append(cross);
-    let pos = Math.round(100 * w[focus]);
-    const show = (i, x, y) => {
-      pos = i; cross.setAttribute("x1", X(xs[i])); cross.setAttribute("x2", X(xs[i])); cross.setAttribute("visibility", "visible");
-      showTip(x, y, `${name}: ${pct(xs[i], 0)}`, D.alternatives.map((n, a) => [color(a), pct(ys[i][a]), n]).sort((p, q) => ys[i][D.alternatives.indexOf(q[2])] - ys[i][D.alternatives.indexOf(p[2])]));
-    };
-    const off = () => { cross.setAttribute("visibility", "hidden"); hideTip(); };
-    const keyAt = i => { const r = svg.getBoundingClientRect(); show(i, r.left + X(xs[i]) / W * r.width, r.top + 40); };
-    svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(), t = ((e.clientX - r.left) / r.width * W - L) / (W - L - R); show(Math.max(0, Math.min(100, Math.round(100 * t))), e.clientX, e.clientY); });
-    svg.addEventListener("pointerleave", off); svg.addEventListener("blur", off);
-    svg.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); keyAt(Math.max(0, Math.min(100, pos + d))); } });
-    chart.replaceChildren(svg, h("details", {}, h("summary", {}, T.table), table([[T.weightOf + " " + name, 1], ...D.alternatives.map(a => [a, 1])], [0, 20, 40, 60, 80, 100].map(i => [pct(xs[i], 0), ...ys[i].map(v => pct(v))]))));
+    const xs = Array.from({ length: 101 }, (_, i) => i / 100), name = D.children[parent][focus];
+    const ys = xs.map(t => synth({ ...local, [parent]: reweight(w, D.local[parent], focus, t) }));
+    lineChart(chart, {
+      xs, series: D.alternatives.map((n, a) => ({ name: n, color: color(a), ys: ys.map(y => y[a]) })),
+      label: `${T.grad}: ${name}`, xLabel: `${T.weightOf} ${name}`, xFmt: t => pct(t, 0), yFmt: v => pct(v), yTick: v => pct(v, 0),
+      yMin: 0, now: w[focus], nowLabel: `${T.now}: ${pct(w[focus])}`, tableLabel: T.table, tableAt: [0, 20, 40, 60, 80, 100],
+    });
   }
   app.append(section(T.dyn, T.dynNote,
     h("div", { class: "controls" }, h("label", { for: "parent" }, T.under), pick, h("button", { type: "button", onclick: () => { Object.assign(local, structuredClone(D.local)); draw(); } }, T.reset)),
@@ -253,8 +115,7 @@ if (parents.length) {
     h("div", { class: "controls" }, h("label", { for: "crit" }, T.weightOf), pickW),
     h("div", { class: "legend" }, D.alternatives.map((a, i) => h("span", {}, key(color(i), "line"), a))), chart));
   build();
-  let seen = chart.clientWidth;
-  new ResizeObserver(() => { if (chart.clientWidth !== seen) { seen = chart.clientWidth; draw(); } }).observe(chart);
+  onResize(chart, draw);
 }
 
 // ---- rank certainty ----
@@ -301,6 +162,3 @@ app.append(dis);
 app.append(section(T.inc, D.inconsistencies.length ? T.incNote : T.noInc, D.inconsistencies.length ? table(
   [[T.who], [T.under2], [T.crNow, 1], [T.judgment], [T.current, 1], [T.implied, 1], [T.crAfter, 1]],
   D.inconsistencies.map(r => [r.participant ?? T.group, r.node, (r.cr > 0.1 ? "⚠ " : "") + num(r.cr), T.over(...r.pair), ratio(r.current), ratio(r.implied), num(r.cr_after)])) : null));
-</script>
-</body>
-</html>

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from riskchoice.ahp import Model, consistency_ratio, matrix_from_judgments, priorities, repair_suggestions
+from riskchoice.ahp import BenefitRisk, Model, consistency_ratio, matrix_from_judgments, priorities, repair_suggestions
 from riskchoice.__main__ import main
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "examples"))
@@ -203,3 +203,30 @@ def test_command_line(tmp_path, library):
     library.save(tmp_path / "m.json")
     main(["ahp", str(tmp_path / "m.json"), "-o", str(tmp_path / "r.html"), "--lang", "es", "--samples", "100"])
     assert 'lang="es"' in (tmp_path / "r.html").read_text(encoding="utf-8")
+
+
+# ---- benefits against risks ---------------------------------------------
+
+def test_benefit_risk_index_by_hand():
+    m = BenefitRisk({"A": 4, "B": 2}, {"B": 1, "A": 4}, benefit_weight=0.6)
+    np.testing.assert_allclose(m.index(), [0.6 - 0.4, 0.3 - 0.1])
+    # A leads by w/2 and trails by 0.75 (1 - w), so they tie at w = 0.6.
+    assert [r["best"] for r in m.winners()] == ["B", "A"]
+    assert m.winners()[0]["to"] == pytest.approx(0.6)
+
+
+def test_benefit_risk_accepts_models(tmp_path, library):
+    costs = {"Old Station": 3.1, "Riverside": 2.4, "Market Square": 5.0, "North Campus": 1.9}
+    m = BenefitRisk(library, costs, 1)
+    np.testing.assert_allclose(m.index(), library.evaluate().scores / library.evaluate().scores.max())
+    for r in m.winners():
+        mid = m.index((r["from"] + r["to"]) / 2)
+        assert m.alternatives[int(np.argmax(mid))] == r["best"]
+    assert "Costs" in m.report(tmp_path / "m.html", labels=("Benefits", "Costs")).read_text(encoding="utf-8")
+
+
+def test_benefit_risk_rejects_bad_input():
+    with pytest.raises(ValueError, match="same alternatives"):
+        BenefitRisk({"A": 1}, {"B": 1})
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        BenefitRisk({"A": 1}, {"A": 1}, 70)

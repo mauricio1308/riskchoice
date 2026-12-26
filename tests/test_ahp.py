@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from ahplens import Model, consistency_ratio, matrix_from_judgments, priorities, repair_suggestions
-from ahplens.__main__ import main
+from riskchoice.ahp import Model, consistency_ratio, matrix_from_judgments, priorities, repair_suggestions
+from riskchoice.__main__ import main
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "examples"))
-from library_site import build  # noqa: E402
+from ahp_library_site import build  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -201,5 +201,5 @@ def test_report_is_self_contained_and_escapes_names(tmp_path):
 
 def test_command_line(tmp_path, library):
     library.save(tmp_path / "m.json")
-    main([str(tmp_path / "m.json"), "-o", str(tmp_path / "r.html"), "--lang", "es", "--samples", "100"])
+    main(["ahp", str(tmp_path / "m.json"), "-o", str(tmp_path / "r.html"), "--lang", "es", "--samples", "100"])
     assert 'lang="es"' in (tmp_path / "r.html").read_text(encoding="utf-8")

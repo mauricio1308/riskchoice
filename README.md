@@ -1,6 +1,10 @@
-# ahplens
+# riskchoice
 
-Group decisions with the Analytic Hierarchy Process (AHP) when people are unsure and disagree. Besides the ranking, `ahplens` answers:
+Decision analysis under risk and uncertainty in Python. This first release covers one method; utility theory, decision trees and Monte Carlo simulation are planned.
+
+## `riskchoice.ahp`
+
+Group decisions with the Analytic Hierarchy Process (AHP) when people are unsure and disagree. Besides the ranking, it answers:
 
 - **How certain is it?** Uncertain judgments are simulated to give the chance of each alternative taking each place.
 - **What would change the winner?** The smallest change to each single judgment that puts another alternative first.
@@ -12,13 +16,13 @@ Group decisions with the Analytic Hierarchy Process (AHP) when people are unsure
 ## Install
 
 ```bash
-pip install ahplens
+pip install riskchoice
 ```
 
 ## Use
 
 ```python
-from ahplens import Model
+from riskchoice.ahp import Model
 
 m = Model("Supplier", ["North", "South"], ["Price", "Quality"])
 
@@ -40,9 +44,9 @@ m.disagreements()
 m.report("report.html", lang="en")
 ```
 
-Sub-criteria are nested dicts: `{"Cost": {}, "Access": {"Transit": {}, "Parking": {}}}`. Save and reload with `m.save("m.json")` and `Model.load("m.json")`; `ahplens m.json -o report.html` builds the report from the command line.
+Sub-criteria are nested dicts: `{"Cost": {}, "Access": {"Transit": {}, "Parking": {}}}`. Save and reload with `m.save("m.json")` and `Model.load("m.json")`; `riskchoice ahp m.json -o report.html` builds the report from the command line.
 
-A full example with synthetic data: `python examples/library_site.py`.
+A full example with synthetic data: `python examples/ahp_library_site.py`.
 
 ## Method
 

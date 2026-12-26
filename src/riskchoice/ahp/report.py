@@ -43,7 +43,7 @@ def write_report(model, path, lang="en", samples=5000, factor=1.5, seed=0) -> Pa
         raise ValueError(f"lang must be one of {LANGUAGES}")
     payload = json.dumps(report_data(model, samples, factor, seed), ensure_ascii=False)
     payload = payload.replace("<", "\\u003c")  # names cannot close the script element
-    page = files("ahplens").joinpath("report.html").read_text(encoding="utf-8")
+    page = files(__package__).joinpath("report.html").read_text(encoding="utf-8")
     path = Path(path)
     path.write_text(page.replace("__LANG__", lang).replace("__DATA__", payload), encoding="utf-8")
     return path

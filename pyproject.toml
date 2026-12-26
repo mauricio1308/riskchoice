@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ahplens"
+name = "riskchoice"
 version = "0.1.0"
-description = "Group AHP with uncertain judgments: find what drives inconsistency, disagreement and the winner."
+description = "Decision analysis under risk and uncertainty, starting with group AHP."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -16,15 +16,15 @@ keywords = ["AHP", "MCDA", "decision analysis", "group decision", "uncertainty"]
 test = ["pytest"]
 
 [project.urls]
-Repository = "https://github.com/mauricio1308/ahplens"
-Issues = "https://github.com/mauricio1308/ahplens/issues"
-Changelog = "https://github.com/mauricio1308/ahplens/blob/main/CHANGELOG.md"
+Repository = "https://github.com/mauricio1308/riskchoice"
+Issues = "https://github.com/mauricio1308/riskchoice/issues"
+Changelog = "https://github.com/mauricio1308/riskchoice/blob/main/CHANGELOG.md"
 
 [project.scripts]
-ahplens = "ahplens.__main__:main"
+riskchoice = "riskchoice.__main__:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ahplens"]
+packages = ["src/riskchoice"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

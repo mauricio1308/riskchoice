@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ahplens</title>
+<title>riskchoice</title>
 <style>
 :root {
   color-scheme: light;
@@ -171,7 +171,7 @@ function reweight(w, base, k, v) {
 const argmax = v => v.indexOf(Math.max(...v));
 
 const app = document.getElementById("app");
-document.title = D.goal + " · ahplens";
+document.title = D.goal + " · riskchoice";
 const win = argmax(D.scores), worst = D.inconsistencies.length ? D.inconsistencies[0].cr : 0;
 const tile = (label, value, sub) => h("div", { class: "tile" }, h("div", { class: "label" }, label), h("div", { class: "value" }, value), sub ? h("div", { class: "note" }, sub) : null);
 app.append(h("h1", {}, D.goal), h("p", { class: "note" }, `AHP · ${T.method[D.synthesis]}`),

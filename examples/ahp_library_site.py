@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ahplens import Model
+from riskchoice.ahp import Model
 
 SITES = ["Old Station", "Riverside", "Market Square", "North Campus"]
 CRITERIA = {"Access": {"Transit": {}, "Walkability": {}}, "Cost": {}, "Space": {}, "Community fit": {}}
@@ -46,7 +46,7 @@ def build(seed=7):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "library_site.html")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "ahp_library_site.html")
     model = build()
     for name, score in model.evaluate().ranking:
         print(f"{name:15s} {score:.3f}")
